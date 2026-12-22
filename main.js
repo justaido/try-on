@@ -54,8 +54,6 @@ function cover() {
       l.style.setProperty("--ox", cx * 100 + "%"); l.style.setProperty("--oy", cy * 100 + "%");
       c._x = left + cx * W;
     }
-    const wall = $(".wall", l);
-    if (wall) { wall.style.left = -left + "px"; wall.style.width = vw + "px"; wall.style.top = -top + vh * (small.matches ? .12 : .13) + "px"; }
   });
   sides();
 }
@@ -345,11 +343,6 @@ $$(".facts .rise").forEach(e => io.observe(e));
 
 /* Фотографии: Open Images / Flickr, лицензия CC BY 2.0. Кадрированы, перекрашены, часть собрана в коллаж */
 const CREDITS = [
- [
-  "yusunkwon",
-  "https://www.flickr.com/photos/yusunkwon/270242470",
-  "headless dresswoman"
- ],
  [
   "Caitlin Regan",
   "https://www.flickr.com/photos/caitlinator/3009659704",
