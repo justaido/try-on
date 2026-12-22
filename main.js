@@ -9,12 +9,16 @@ const BRANDS = { "Zara":"m", "Prada":"l", "Stradivarius":"m", "Gucci":"l", "Dior
 const PRICE = { m:{ watch:"39 990 ₸", bag:"29 990 ₸" }, l:{ watch:"1 900 000 ₸", bag:"1 450 000 ₸" } };
 let brand = "Zara";
 
+/* буквы ценника поднимаются по одной */
+function letters(e, name) {
+  e.replaceChildren(...[...name].map((ch, n) => { const u = document.createElement("u"); u.textContent = ch === " " ? "\u00a0" : ch; u.style.setProperty("--n", n); return u; }));
+}
 function wear(name) {
   name = name.trim().replace(/\s+/g, " ").slice(0, 24);
   if (!name) return false;
   name = Object.keys(BRANDS).find(b => b.toLowerCase() === name.toLowerCase()) || name;
   brand = name;
-  $$("[data-brand]").forEach(e => { e.textContent = name; e.classList.toggle("long", name.length > 9); });
+  $$("[data-brand]").forEach(e => { e.closest(".call") ? letters(e, name) : e.textContent = name; e.classList.toggle("long", name.length > 9); });
   $$("[data-price]").forEach(e => e.textContent = BRANDS[name] ? PRICE[BRANDS[name]][e.dataset.price] : "ваша цена");
   $$("#names button, .chips button").forEach(b => b.setAttribute("aria-pressed", b.textContent === name));
   const w = $("#worn span"); w.classList.remove("new"); void w.offsetWidth; w.classList.add("new");
@@ -59,7 +63,7 @@ function cover() {
 function sides() {
   $$(".call").forEach(c => {
     const d = $("div", c), right = innerWidth - c._x - 16, w = d.offsetWidth;
-    d.style.left = (c.classList.contains("left") ? Math.max(16 - c._x, -w) : w <= right ? 0 : Math.max(16 - c._x, right - w)) + "px";
+    d.style.left = (w <= right ? 0 : Math.max(16 - c._x, right - w)) + "px";
   });
 }
 
@@ -97,17 +101,33 @@ function activate(i) {
   const was = stops[cur]?.el, s = stops[i], el = s?.el;
   cur = i;
   if (el && el !== was) {
-    el.classList.add("active");
+    el.classList.add("active"); el.classList.remove("tagged");
     if (el.dataset.play) { el.style.setProperty("--p", 0); play = { el, t0: performance.now() + (calm ? -1e5 : 450), ms: +el.dataset.play }; }
   }
   if (s?.step !== undefined) [reel, acts].forEach(a => a.forEach((e, k) => e.classList.toggle("on", k === s.step)));
   const k = slides.indexOf(el);
   slides.forEach((e, n) => e.classList.toggle("far", k > 0 && n < k - 1));
 }
+/* ценник появляется, когда кадр уже в фокусе; цена набирает сумму */
+function tag(el) {
+  const e = $("[data-price]", el), full = e?.textContent, sum = +full?.replace(/\D/g, "");
+  el.classList.add("tagged");
+  if (!e || !sum || calm) return;
+  const t0 = performance.now() + 1550;
+  let shown = full;
+  const step = t => {
+    if (e.textContent !== shown) return; /* бренд сменили по ходу */
+    const x = clamp((t - t0) / 1500);
+    const done = x >= 1 || !el.classList.contains("tagged"), n = Math.round(sum * (1 - (1 - x) ** 4) / 10) * 10;
+    e.textContent = shown = done ? full : String(n).replace(/\B(?=(\d{3})+$)/g, " ") + " ₸";
+    if (!done) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
 /* после перехода прошлая страница готовится сыграть заново */
 function rest() {
   const el = stops[cur]?.el;
-  slides.forEach(e => { if (e !== el) { e.classList.remove("active"); if (e.dataset.play) e.style.setProperty("--p", 0); } });
+  slides.forEach(e => { if (e !== el) { e.classList.remove("active", "tagged"); if (e.dataset.play) e.style.setProperty("--p", 0); } });
 }
 function go(i) {
   cancelAnimationFrame(ride); cancelAnimationFrame(moving);
@@ -189,6 +209,7 @@ function frame(t) {
   if (play) {
     const x = clamp((t - play.t0) / play.ms);
     play.el.style.setProperty("--p", (x * .55 + .45 * (1 - (1 - x) ** 2)).toFixed(4));
+    if (x > .5 && $(".call", play.el) && !play.el.classList.contains("tagged")) tag(play.el);
     if (x >= 1) play = null;
   }
   const y = scrollY; if (Math.abs(y - lastY) > 3) { up = y < lastY; lastY = y; }
@@ -318,21 +339,6 @@ const CREDITS = [
   "Caitlin Regan",
   "https://www.flickr.com/photos/caitlinator/3009659704",
   "Not enough time."
- ],
- [
-  "Joi Ito",
-  "https://www.flickr.com/photos/joi/925840318",
-  "Coffee"
- ],
- [
-  "Jonathan Day",
-  "https://www.flickr.com/photos/wedding-photography-by-jonathan-day/3532885155",
-  "Swallows Oast Wedding Venue - 21"
- ],
- [
-  "Jason Hargrove",
-  "https://www.flickr.com/photos/salty_soul/17061999807",
-  "Street Fashion, Style and Life – April 20 to 26 "
  ],
  [
   "Jose A. Perez",
