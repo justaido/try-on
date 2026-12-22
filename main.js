@@ -81,7 +81,7 @@ const wordEls = $$("span", words), reel = $$(".reel > *"), acts = $$(".acts arti
 let lastY = 0, up = false;
 function onScene(s) {
   s.el.style.setProperty("--p", s.p.toFixed(4));
-  if (s.el.classList.contains("words")) wordEls.forEach((w, i) => w.classList.toggle("on", s.p * 1.25 > i / wordEls.length));
+  if (s.el.classList.contains("words")) wordEls.forEach((w, i) => w.classList.toggle("on", clamp((s.p - .27) / .6) > i / wordEls.length));
   if (s.el.classList.contains("open")) title.classList.toggle("off", s.p > .16);
 }
 
@@ -235,9 +235,9 @@ function frame(t) {
   }
   const y = scrollY; if (Math.abs(y - lastY) > 3) { up = y < lastY; lastY = y; }
   const now = stops[cur]?.el, last = now === slides.at(-1);
-  bar.classList.toggle("on", now ? !last : y > vh * 1.4 && (up || scenes.some(s => { const r = s.el.getBoundingClientRect(); return r.top <= 0 && r.bottom >= vh; })));
+  bar.classList.toggle("on", now ? !last : y > vh * .9 && (up || scenes.some(s => { const r = s.el.getBoundingClientRect(); return r.top <= 0 && r.bottom >= vh; })));
   bar.classList.toggle("dark", !!now?.classList.contains("light"));
-  if (scenes[0].on) hero?.draw(t, clamp((scenes[0].p - .07) / .55));
+  if (scenes[0].on) hero?.draw(t, clamp((scenes[0].p - .08) / .86));
   if (last || cur === stops.length - 2) finale?.draw(t, 0);
   requestAnimationFrame(frame);
 }
@@ -333,7 +333,7 @@ $$(".try").forEach(f => {
     if (!wear(name)) return inp.focus();
     inp.blur();
     if (dlg.contains(f)) dlg.close();
-    else if (first) glide(($(".open").offsetHeight - innerHeight) * .66, 5200);
+    else if (first) glide(innerHeight * 1.3, 4600);
     else inp.value = "";
   };
   f.addEventListener("submit", e => { e.preventDefault(); pick(inp.value || (first ? brand : "")); });
@@ -350,11 +350,6 @@ $$(".facts .rise").forEach(e => io.observe(e));
 
 /* Фотографии: Open Images / Flickr, лицензия CC BY 2.0. Кадрированы, перекрашены, часть собрана в коллаж */
 const CREDITS = [
- [
-  "Jose A. Perez",
-  "https://www.flickr.com/photos/nojofoto/14141273532",
-  "untitled-248.jpg"
- ],
  [
   "Brian CK",
   "https://www.flickr.com/photos/digitalleica/5516913955",

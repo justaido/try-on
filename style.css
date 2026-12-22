@@ -30,11 +30,9 @@ button,input{font:inherit;color:inherit;background:none;border:0;border-radius:0
 .layer img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 
 /* занавес */
-.open{height:340svh}
-.room{transform:scale(calc(1.22 - .2*var(--p)))}
-.room .sharp{opacity:clamp(0,(var(--p) - .62)*4,1)}
-.room::after{content:"";position:absolute;inset:0;background:var(--ink);opacity:calc(.62 - .5*var(--p))}
-#velvet{position:absolute;inset:0;width:100%;height:100%}
+/* занавес висит поверх текста и открывается на него */
+.open{height:200svh;margin-bottom:-200svh;z-index:2;pointer-events:none}.title{pointer-events:auto}
+#velvet{position:absolute;inset:0;width:100%;height:100%;opacity:clamp(0,(1 - var(--p))*16,1)}
 .title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:9svh var(--g) 6svh;
  opacity:clamp(0,1 - var(--p)*7,1);transform:translateY(calc(var(--p)*-16svh))}
 .title.off{visibility:hidden}
@@ -49,13 +47,9 @@ h1{font-size:clamp(46px,12.6vw,250px);line-height:1;letter-spacing:-.03em;margin
 .try button{font-size:18px}.try div button{padding:0 0 0 20px}
 .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 26px;margin-top:14px}
 .chips button{padding:9px 0;opacity:.78;transition:opacity .5s}.chips button:hover{opacity:1}
-.arrive{pointer-events:none;position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;z-index:1;
- opacity:clamp(0,min((var(--p) - .26)*5,(.86 - var(--p))*9),1);transform:translateY(calc((.5 - var(--p))*9svh))}
-.arrive .fit{line-height:1.05;letter-spacing:-.025em;white-space:nowrap;text-shadow:0 0 90px rgba(12,9,8,.75)}
-.sub{font-size:clamp(20px,2vw,36px);font-family:var(--d);margin-top:1svh;text-shadow:0 0 30px #0c0908}
 
 /* слова */
-.words{height:260svh}.words .stage{display:flex;align-items:center}
+.words{height:360svh}.words .stage{display:flex;align-items:center}
 .big{font-size:clamp(30px,4.5vw,88px);line-height:1.22;letter-spacing:-.015em;max-width:20em;text-wrap:pretty}
 .js [data-words] span{opacity:.13;transition:opacity 1.1s}.js [data-words] span.on{opacity:1}
 .facts{min-height:100svh;align-content:center;padding-block:12svh;display:grid;grid-template-columns:1fr 1fr;gap:80px 8vw}
