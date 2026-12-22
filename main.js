@@ -23,7 +23,6 @@ function wear(name) {
   $$("#names button, .chips button").forEach(b => b.setAttribute("aria-pressed", b.textContent === name));
   const w = $("#worn span"); w.classList.remove("new"); void w.offsetWidth; w.classList.add("new");
   fit(); sides();
-  try { sessionStorage.setItem("brand", name); } catch {}
   return true;
 }
 
@@ -129,18 +128,20 @@ function rest() {
   const el = stops[cur]?.el;
   slides.forEach(e => { if (e !== el) { e.classList.remove("active", "tagged"); if (e.dataset.play) e.style.setProperty("--p", 0); } });
 }
-function go(i) {
+let yields = false, startedAt = 0, queued = 0;
+function go(i, soft = false) {
   cancelAnimationFrame(ride); cancelAnimationFrame(moving);
   i = Math.min(i, stops.length - 1);
   const from = scrollY, to = i < 0 ? deck.offsetTop - H : stops[i].y, t0 = performance.now(), ms = calm ? 1 : 1150;
   if (i < 0) i = -1;
   if (i !== cur) activate(i);
+  yields = soft; startedAt = t0; queued = 0;
   if (touch) document.documentElement.style.overflow = "hidden";
   const ease = x => x < .5 ? 8 * x ** 4 : 1 - (-2 * x + 2) ** 4 / 2;
   const step = t => {
     const x = clamp((t - t0) / ms); scrollTo(0, from + (to - from) * ease(x));
     if (x < 1) moving = requestAnimationFrame(step);
-    else { moving = 0; document.documentElement.style.overflow = ""; rest(); }
+    else { moving = 0; if (touch) document.documentElement.style.overflow = ""; else release(); rest(); if (queued) next(queued); }
   };
   moving = requestAnimationFrame(step);
 }
@@ -148,16 +149,30 @@ const inDeck = () => cur >= 0 || scrollY >= deck.offsetTop - 2;
 const peeks = () => scrollY > deck.offsetTop - H * .9;
 const next = d => cur < 0 ? go(d > 0 ? 0 : -1) : go(cur + d);
 
-let wheelAt = 0, wheelWas = 0;
+/* Один жест колеса или трекпада листает одну страницу.
+   Жест начинается после паузы, при смене направления или когда скорость снова растёт на фоне затухающей инерции */
+const gest = { at: 0, dir: 0, peak: 0, low: 0, fading: false, armed: false, sum: 0 };
+let heldAt = 0;
+/* инерция, начатая до слайдов, уже не отменяется через preventDefault: прокрутка запирается, пока она не стихнет */
+function hold() { heldAt = performance.now(); document.documentElement.style.overflow = "hidden"; setTimeout(release, 160); }
+function release() { if (!moving && performance.now() - heldAt > 150) document.documentElement.style.overflow = ""; }
 addEventListener("wheel", e => {
   if (dialog()) return;
   if (e.ctrlKey || !(inDeck() || e.deltaY > 0 && peeks())) return;
-  e.preventDefault();
-  const d = Math.abs(e.deltaY) * (e.deltaMode ? 30 : 1), now = performance.now();
-  /* хвост инерции трекпада не листает дальше */
-  const fresh = now - wheelAt > 160 || d >= 50 && d >= wheelWas;
-  wheelAt = now; wheelWas = d;
-  if (!moving && fresh && d > 3) next(Math.sign(e.deltaY));
+  e.cancelable ? e.preventDefault() : hold();
+  const d = Math.abs(e.deltaY) * (e.deltaMode ? 30 : 1), dir = Math.sign(e.deltaY), now = performance.now(), g = gest;
+  if (!dir) return;
+  if (now - g.at > 120 || dir !== g.dir || g.fading && d > g.low * 1.8 + 4) Object.assign(g, { dir, peak: d, low: d, fading: false, armed: true, sum: 0 });
+  else {
+    g.peak = Math.max(g.peak, d);
+    if (d < g.peak * .6) { g.low = g.fading ? Math.min(g.low, d) : d; g.fading = true; }
+  }
+  g.at = now; g.sum += d;
+  const rolling = !moving && !g.fading && d >= 20 && d >= g.peak * .9;
+  if (!(g.armed && g.sum >= 4 || rolling)) return;
+  g.armed = false;
+  if (!moving || yields) next(dir);
+  else if (now - startedAt > 600) queued = dir;
 }, { passive: false });
 
 let touch = false, ty = 0, tx = 0, swiped = false;
@@ -185,11 +200,11 @@ function settle() {
   const y = scrollY, top = deck.offsetTop;
   if (y < top - 2) {
     if (cur >= 0) { activate(-1); rest(); }
-    if (y > top - H + 4) go(up ? -1 : 0);
+    if (y > top - H + 4) go(up ? -1 : 0, true);
     return;
   }
   const i = stops.reduce((b, s, k) => Math.abs(s.y - y) < Math.abs(stops[b].y - y) ? k : b, 0);
-  if (i !== cur || Math.abs(stops[i].y - y) > 1.5) go(cur < 0 && y < top + H ? 0 : i);
+  if (i !== cur || Math.abs(stops[i].y - y) > 1.5) go(cur < 0 && y < top + H ? 0 : i, true);
 }
 addEventListener("scroll", () => {
   if (moving) return;
@@ -362,8 +377,10 @@ const lic = document.createElement("li"); lic.innerHTML = 'Лицензия <a h
 let lastW = 0;
 function layout() { if (typing() && innerWidth === lastW) return; fit(); cover(); measure(); if (cur >= 0 && !moving) { cur = Math.min(cur, stops.length - 1); scrollTo(0, stops[cur].y); } if (innerWidth !== lastW) { lastW = innerWidth; hero.size(); finale.size(); } }
 addEventListener("resize", layout);
-let saved; try { saved = sessionStorage.getItem("brand"); } catch {}
-wear(saved || "Zara"); layout();
+/* обновление страницы начинает сайт с начала */
+history.scrollRestoration = "manual"; scrollTo(0, 0);
+$$("form").forEach(f => f.reset());
+wear("Zara"); layout();
 document.fonts?.ready.then(() => { fit(); sides(); });
 document.fonts?.load("20px 'Tenor Sans'", "Аa").then(() => { fit(); sides(); });
 requestAnimationFrame(frame);
