@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Примерочная для брендов</title>
+<meta name="claude:search" content="Сайт-питч реалити-шоу о стилистах для брендов-спонсоров. Журнальный коллаж с вырезками: обложка, стоп-кадры с бирками, сезон, рубрики, форматы участия. Посетитель вводит название бренда и видит его на бирках и подиуме.">
+<meta name="description" content="Реалити-шоу о пяти стилистах. YouTube, первый сезон, пять серий до живого показа. Примерьте свой бренд.">
+<meta property="og:title" content="Примерочная. Реалити-шоу о пяти стилистах">
+<meta property="og:description" content="Примерьте свой бренд прямо в кадре.">
+<meta property="og:image" content="https://justaido.github.io/try-on/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bad+Script&family=Golos+Text:wght@400;500;700&family=Oranienbaum&family=Old+Standard+TT:ital,wght@0,700;1,400&family=Rubik+Mono+One&family=Sofia+Sans+Extra+Condensed:wght@600;900&family=Unbounded:wght@300;800&family=Yeseva+One&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="nav">
+  <a href="#cover" class="logo">Примерочная</a>
+  <nav aria-label="Разделы"><a href="#show">Шоу</a><a href="#frame">В кадре</a><a href="#season">Сезон</a><a href="#join">Участие</a></nav>
+  <a href="#frame" class="btn">Примерить бренд</a>
+</header>
+
+<main>
+<section class="cover" id="cover">
+  <h1 aria-label="Примерочная">
+    <span class="word" aria-hidden="true"><i>П</i><i>р</i><i>И</i><i>М</i><i>е</i></span><span class="word" aria-hidden="true"><i>Р</i><i>О</i><i>ч</i><i>Н</i><i>а</i><i>Я</i></span>
+  </h1>
+  <div class="stage">
+    <div class="aqua"></div>
+    <img class="star" src="img/scarf.webp" width="891" height="1336" alt="Вырезка: девушка растягивает ярко-розовый шарф">
+    <img class="c-pumps" src="img/pumps.webp" width="934" height="651" alt="">
+    <img class="c-lip" src="img/lipstick.webp" width="734" height="449" alt="">
+    <img class="c-bag" src="img/wicker.webp" width="934" height="777" alt="">
+    <img class="c-sci" src="img/scissors.webp" width="934" height="552" alt="">
+    <p class="line l1"><b>Пять стилистов.</b> Один показ. И&nbsp;ни одного вежливого комментария</p>
+    <p class="line l2"><b>Вскрытие шкафа</b> Что она хранила и&nbsp;почему подруги против</p>
+    <p class="line l3"><b>Дуэль</b> Два стилиста, один клиент</p>
+    <p class="round"><span>На примерке</span><b data-brand>Zara</b></p>
+  </div>
+  <p class="sub">Реалити-шоу на YouTube. Первый сезон, пять серий</p>
+</section>
+
+<section class="idea" id="show">
+  <p class="big">Пять стилистов <img src="img/coffee.webp" width="734" height="614" alt=""> когда-то работали в&nbsp;одном агентстве. Теперь у&nbsp;каждой свои клиенты <img src="img/glitter.webp" width="834" height="749" alt=""> и&nbsp;своё мнение о&nbsp;чужом гардеробе. Они снова садятся за&nbsp;один стол, чтобы сделать <img src="img/hat.webp" width="734" height="633" alt=""> общий показ.</p>
+  <div class="idea-b">
+    <div class="txt">
+      <p>Завтраки, ужины, клиенты, примерки, сплетни. Игровое реалити с&nbsp;откровенными интервью и&nbsp;мокьюментари. За&nbsp;пять серий подругам нужно найти площадку, собрать образы, выбрать моделей из&nbsp;подписчиц и&nbsp;не&nbsp;поссориться окончательно.</p>
+      <p>Одежда здесь не&nbsp;реквизит. О&nbsp;ней говорят, её выбирают, из-за неё спорят. Поэтому бренду не&nbsp;нужно искать повод появиться.</p>
+      <p class="hand">такого разговора о&nbsp;моде русскоязычному YouTube давно не&nbsp;хватало</p>
+    </div>
+    <dl class="label">
+      <dt>Состав</dt><dd>реалити, интервью, мокьюментари</dd>
+      <dt>Размер</dt><dd>5 серий по 20–30 минут</dd>
+      <dt>Где носить</dt><dd>YouTube, Reels, Shorts, сторис героинь</dd>
+      <dt>Язык</dt><dd>русский</dd>
+      <dt>Рынок</dt><dd>СНГ</dd>
+      <dt>Финал</dt><dd>живой показ со зрителями в&nbsp;зале</dd>
+    </dl>
+  </div>
+</section>
+
+<section class="frame" id="frame">
+  <div class="head">
+    <h2>Бренд не&nbsp;прерывает сцену. Он&nbsp;в&nbsp;ней&nbsp;сидит</h2>
+    <form class="fit" id="fit">
+      <label for="brand">Впишите свой бренд, и&nbsp;он появится на&nbsp;бирках</label>
+      <div class="row"><input id="brand" name="brand" maxlength="18" autocomplete="off" placeholder="Ваш бренд"><button>Примерить</button></div>
+      <div class="chips" id="chips" aria-label="Примеры брендов"></div>
+    </form>
+  </div>
+
+  <div class="table" data-shots>
+    <figure class="shot a">
+      <picture><source media="(max-width:760px)" srcset="img/table-m.jpg"><img src="img/table.jpg" width="1700" height="1131" alt="Подруги за столом в кафе: на запястье браслеты, на шее крупное колье"></picture>
+      <span class="pin p-br"></span><span class="pin p-ne"></span>
+      <figcaption>Стоп-кадр: утро, кофе, разговор про чужое платье</figcaption>
+    </figure>
+    <figure class="shot b">
+      <img src="img/watch.jpg" width="1200" height="496" alt="Крупный план: рука с часами рядом с чашкой">
+      <span class="pin p-wa"></span>
+      <figcaption>Тот же стол, крупнее</figcaption>
+    </figure>
+    <div class="tag t-br" data-pin=".p-br"><span>Браслет</span><b data-brand>Zara</b><em data-price="bracelet"></em></div>
+    <div class="tag t-ne" data-pin=".p-ne"><span>Колье</span><b data-brand>Zara</b><em data-price="necklace"></em></div>
+    <div class="tag t-wa" data-pin=".p-wa"><span>Часы</span><b data-brand>Zara</b><em data-price="watch"></em></div>
+    <svg class="str" aria-hidden="true"></svg>
+  </div>
+  <p class="note">Кадры, бренды и&nbsp;цены на&nbsp;этой странице показаны как пример интеграции.</p>
+</section>
+
+<section class="chair">
+  <div class="chair-in" data-shots>
+    <div class="cb"><img src="img/chairbag.webp" width="1049" height="1288" alt="Бирюзовая сумка висит на спинке деревянного стула"><span class="pin p-bag"></span></div>
+    <div class="tag t-bag" data-pin=".p-bag"><span>Сумка</span><b data-brand>Zara</b><em data-price="bag"></em></div>
+    <div class="ct">
+      <h2>Сумка висит на&nbsp;стуле весь ужин</h2>
+      <p>Её никто не&nbsp;рекламирует. Она просто в&nbsp;кадре, пока подруги выясняют отношения. Потом одна спрашивает: «Откуда?»</p>
+      <p>Ссылка на&nbsp;вещь ждёт зрителя в&nbsp;описании серии и&nbsp;в&nbsp;сторис героини.</p>
+    </div>
+    <svg class="str" aria-hidden="true"></svg>
+  </div>
+</section>
+
+<section class="day" id="episode">
+  <h2>Одна серия, четыре места для&nbsp;бренда</h2>
+  <ol class="tape">
+    <li><img src="img/coffee.webp" width="734" height="614" alt=""><h3>Завтрак</h3><p>Подруги обсуждают планы, работу и&nbsp;сплетни.</p><p class="for">Ресторан, посуда, украшения, косметика</p></li>
+    <li><img src="img/hand.webp" width="633" height="634" alt=""><h3>Клиент</h3><p>Приходит человек с&nbsp;запросом: свадьба, развод, первая реклама.</p><p class="for">Бьюти, услуги, бренд с&nbsp;задачей</p></li>
+    <li><img src="img/pumps.webp" width="934" height="651" alt=""><h3>Шопинг</h3><p>Магазины, примерки, поиск той самой вещи.</p><p class="for">Магазин или ТЦ как место действия</p></li>
+    <li><img src="img/lipstick.webp" width="734" height="449" alt=""><h3>Ужин</h3><p>Итоги дня, признания и&nbsp;ссоры, которые копились с&nbsp;утра.</p><p class="for">Площадка, напитки, вечерние образы</p></li>
+  </ol>
+</section>
+
+<section class="season" id="season">
+  <div class="sh"><h2>Пять серий до&nbsp;показа</h2><div class="ar"><button type="button" id="prev" aria-label="Назад">←</button><button type="button" id="next" aria-label="Вперёд">→</button></div></div>
+  <div class="rail" id="rail" tabindex="0" aria-label="Серии сезона">
+    <article class="ep e1"><h3>Снова вместе</h3><img src="img/coffee.webp" width="734" height="614" alt="" loading="lazy"><p>Первый общий завтрак за&nbsp;долгое время. К&nbsp;десерту появляется идея показа.</p><p class="for">Магазин как главная локация</p></article>
+    <article class="ep e2"><h3>Вскрытие шкафа</h3><img src="img/gowns.webp" width="600" height="1134" alt="" loading="lazy"><p>Гардероб одной из&nbsp;героинь разбирают вещь за&nbsp;вещью. Первая ссора.</p><p class="for">Новый гардероб взамен старого</p></article>
+    <article class="ep e3"><h3>Дуэль</h3><img src="img/leopard.webp" width="910" height="934" alt="" loading="lazy"><p>Два стилиста одевают одного клиента. Выбирает клиент.</p><p class="for">Ресторан, площадка, два образа</p></article>
+    <article class="ep e4"><h3>Кастинг и&nbsp;кризис</h3><img src="img/scissors.webp" width="934" height="552" alt="" loading="lazy"><p>Подписчицы приходят на&nbsp;кастинг моделей. Подготовка срывается.</p><p class="for">Капсула и&nbsp;примерки в&nbsp;магазине</p></article>
+    <article class="ep e5"><h3>Показ</h3><img src="img/run2.webp" width="910" height="1230" alt="" loading="lazy"><p>Живое событие для подписчиц. После него финальный ужин.</p><p class="for">Образы бренда на&nbsp;подиуме</p></article>
+  </div>
+</section>
+
+<section class="rub">
+  <h2>Рубрику можно забрать себе</h2>
+  <ul>
+    <li><h3>Вскрытие шкафа</h3><p>Гардероб героини разбирают при подругах</p><span class="x">× <b data-brand>Zara</b></span></li>
+    <li><h3>Слепой шопинг</h3><p>Образ без примерки и&nbsp;без права на&nbsp;возврат</p><span class="x">× <b data-brand>Zara</b></span></li>
+    <li><h3>Бюджет против безлимита</h3><p>Один образ в&nbsp;двух ценовых версиях</p><span class="x">× <b data-brand>Zara</b></span></li>
+    <li><h3>Дуэль</h3><p>Два стилиста, один клиент, один победитель</p><span class="x">× <b data-brand>Zara</b></span></li>
+    <li><h3>Өсек недели</h3><p>Одна сплетня в&nbsp;пересказе всех пяти</p><span class="x">× <b data-brand>Zara</b></span></li>
+  </ul>
+  <img class="r-bang" src="img/bangles.webp" width="787" height="1034" alt="" loading="lazy">
+</section>
+
+<section class="aud">
+  <div class="phone" role="img" aria-label="Пример сторис героини со ссылкой на вещь">
+    <div class="scr"><img src="img/table-m.jpg" alt="" loading="lazy"><div class="bars"><i></i><i></i><i></i></div><p class="q">Чей браслет лучше?</p><div class="poll"><span>Плетёный</span><span>Золотой</span></div><p class="lnk"><b data-brand>Zara</b> вещь из&nbsp;кадра</p></div>
+  </div>
+  <div class="at">
+    <h2>Между сериями история не&nbsp;заканчивается</h2>
+    <dl>
+      <div><dt>Сторис</dt><dd>Сняты по&nbsp;сценарию и&nbsp;продолжают сюжет: ссора началась в&nbsp;сторис, причина раскроется в&nbsp;серии.</dd></div>
+      <div><dt>Открытый кастинг</dt><dd>Подписчицы подают заявки и&nbsp;выходят на&nbsp;подиум моделями.</dd></div>
+      <div><dt>Читаем комментарии</dt><dd>Героини отвечают зрителям. Иногда обижаются.</dd></div>
+      <div><dt>Reels и&nbsp;Shorts</dt><dd>Лучшее из&nbsp;ужина, до&nbsp;и&nbsp;после, сплетня недели.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="run">
+  <p class="bk" aria-hidden="true" data-brand data-fitw>Zara</p>
+  <div class="models">
+    <img src="img/run1.webp" width="805" height="1230" alt="" loading="lazy"><img src="img/run4.webp" width="410" height="1230" alt="" loading="lazy"><img src="img/run2.webp" width="910" height="1230" alt="" loading="lazy"><img src="img/run3.webp" width="345" height="1230" alt="" loading="lazy"><img src="img/run5.webp" width="700" height="1230" alt="" loading="lazy">
+  </div>
+  <div class="rt"><h2>В&nbsp;финале всё это выйдет на&nbsp;подиум</h2><p>Показ пройдёт вживую, когда первые четыре серии уже посмотрят. В&nbsp;зале зрительницы по&nbsp;закрытому списку, на&nbsp;подиуме подписчицы шоу, на&nbsp;них образы партнёров. У&nbsp;бренда может быть своя зона, своя примерочная и&nbsp;свои подарки гостям.</p></div>
+</section>
+
+<section class="wall">
+  <h2>Кого мы видим в&nbsp;кадре</h2>
+  <div class="clips" id="clips"></div>
+  <p class="note">Это ориентиры, а&nbsp;не&nbsp;подтверждённые партнёры. Нажмите на&nbsp;вырезку, и&nbsp;бренд окажется на&nbsp;бирках.</p>
+</section>
+
+<section class="join" id="join">
+  <h2>Как войти в&nbsp;историю</h2>
+  <ul class="forms">
+    <li><h3>Вещь в&nbsp;кадре</h3><p>Бирка с&nbsp;названием, ссылка в&nbsp;описании и&nbsp;сторис</p></li>
+    <li><h3>Локация</h3><p>Магазин, ресторан или пространство, где разворачивается серия</p></li>
+    <li><h3>Рубрика</h3><p>Ваше имя рядом с&nbsp;её названием в&nbsp;каждом выпуске</p></li>
+    <li><h3>Задача от&nbsp;бренда</h3><p>Стилисты собирают образ по&nbsp;вашему брифу и&nbsp;спорят о&nbsp;результате</p></li>
+    <li><h3>Капсула на&nbsp;показе</h3><p>Ваши вещи на&nbsp;моделях в&nbsp;финале и&nbsp;в&nbsp;зале</p></li>
+    <li><h3>Партнёр сезона</h3><p>Все пять серий, сторис и&nbsp;живое событие</p></li>
+  </ul>
+  <p class="terms">Можно начать с&nbsp;одной серии. Состав и&nbsp;условия обсуждаем под бренд.</p>
+</section>
+
+<section class="cast">
+  <h2>Кто уже за&nbsp;столом</h2>
+  <ul>
+    <li><img src="img/zhanna.jpg" width="420" height="500" alt="Жанна" loading="lazy"><h3>Жанна</h3><p>шопинг, обучение, контент для брендов</p><a href="https://www.instagram.com/zykerman/">@zykerman</a></li>
+    <li><img src="img/aigerim.jpg" width="420" height="500" alt="Айгерим" loading="lazy"><h3>Айгерим</h3><p>разбор гардероба, подбор образов</p><a href="https://www.instagram.com/aigerim_abitova/">@aigerim_abitova</a></li>
+    <li><img src="img/marina.jpg" width="420" height="500" alt="Марина" loading="lazy"><h3>Марина</h3><p>шопинг с&nbsp;клиентом, образы на&nbsp;мероприятия</p><a href="https://www.instagram.com/marinalevstyle/">@marinalevstyle</a></li>
+    <li class="more"><p>и&nbsp;ещё две подруги, которых мы скоро представим</p></li>
+  </ul>
+</section>
+
+<section class="end" id="contact">
+  <img src="img/lips.webp" width="734" height="601" alt="" loading="lazy">
+  <h2><b data-brand>Zara</b>, вам идёт</h2>
+  <p>Напишите продюсеру: какую вещь, коллекцию или место хотите увидеть в&nbsp;кадре. Мы предложим сцену.</p>
+  <p class="contact" id="producer">Контакт продюсера скоро появится здесь</p>
+</section>
+</main>
+
+<footer>
+  <p>Примерочная. Реалити-шоу о&nbsp;пяти стилистах</p>
+  <details><summary>Авторы фотографий</summary><div id="credits"></div></details>
+</footer>
+<a class="mini" id="mini" href="#frame" hidden>На примерке: <b data-brand>Zara</b></a>
+<script src="main.js"></script>
+</body>
+</html>
