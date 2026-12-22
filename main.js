@@ -16,7 +16,8 @@ function wear(name) {
   brand = name;
   $$("[data-brand]").forEach(e => { e.textContent = name; e.classList.toggle("long", name.length > 9); });
   $$("[data-price]").forEach(e => e.textContent = BRANDS[name] ? PRICE[BRANDS[name]][e.dataset.price] : "ваша цена");
-  $$("#names button").forEach(b => b.setAttribute("aria-pressed", b.textContent === name));
+  $$("#names button, .chips button").forEach(b => b.setAttribute("aria-pressed", b.textContent === name));
+  const w = $("#worn span"); w.classList.remove("new"); void w.offsetWidth; w.classList.add("new");
   fit(); sides();
   try { sessionStorage.setItem("brand", name); } catch {}
   return true;
@@ -37,8 +38,9 @@ function fit() {
 
 /* Кадр закрывает экран, а метка остаётся на вещи */
 function cover() {
-  const vw = innerWidth, vh = $(".stage").offsetHeight;
+  const vw = innerWidth;
   $$("[data-cover]").forEach(l => {
+    const vh = l.closest(".stage").offsetHeight;
     const r = +(small.matches && l.dataset.coverM || l.dataset.cover), [x, y] = (small.matches ? l.dataset.posM : l.dataset.pos).split(" ").map(Number);
     const W = Math.max(vw, vh * r), H = W / r, left = clamp(vw / 2 - x * W, vw - W, 0), top = clamp(vh / 2 - y * H, vh - H, 0);
     l.style.cssText = `width:${W}px;height:${H}px;left:${left}px;top:${top}px`;
@@ -61,23 +63,120 @@ function sides() {
   });
 }
 
-/* Прокрутка: сцены догоняют палец с инерцией */
+/* Первая часть: сцены догоняют прокрутку с инерцией */
 const scenes = $$("[data-scene]").map(el => ({ el, p: -1, to: 0, on: true }));
 scenes.forEach(s => new IntersectionObserver(([e]) => s.on = e.isIntersecting, { rootMargin: "20% 0px" }).observe(s.el));
 const words = $("[data-words]");
 words.innerHTML = words.textContent.trim().split(/ +/).map(w => `<span>${w}</span>`).join(" ");
 const wordEls = $$("span", words), reel = $$(".reel img"), acts = $$(".acts article"), bar = $("#bar"), title = $(".title");
-let act = -1, lastY = 0, up = false;
+let lastY = 0, up = false;
 function onScene(s) {
   s.el.style.setProperty("--p", s.p.toFixed(4));
   if (s.el.classList.contains("words")) wordEls.forEach((w, i) => w.classList.toggle("on", s.p * 1.25 > i / wordEls.length));
   if (s.el.classList.contains("open")) title.classList.toggle("off", s.p > .16);
-  if (s.el.classList.contains("day")) {
-    const n = clamp(Math.floor(s.p * 4), 0, 3);
-    if (n !== act) { act = n; [reel, acts].forEach(a => a.forEach((e, i) => e.classList.toggle("on", i === n))); }
+}
+
+/* Вторая часть: одна прокрутка открывает одну страницу, сцена проигрывается сама */
+const deck = $("#deck"), slides = $$(".slide", deck);
+let stops = [], cur = -1, moving = 0, play = null, H = innerHeight;
+slides.forEach(s => $$(".rise", s).forEach((e, i) => e.style.setProperty("--i", i)));
+const typing = () => document.activeElement?.tagName === "INPUT";
+const dialog = () => $("dialog[open]");
+function measure() {
+  H = innerHeight; stops = [];
+  let y = deck.offsetTop;
+  for (const el of slides) {
+    const h = el.offsetHeight, n = +el.dataset.steps || 0;
+    el.style.top = Math.min(0, H - h) + "px";
+    if (n) for (let i = 0; i < n; i++) stops.push({ y: y + (h - H) * i / (n - 1), el, step: i });
+    else { stops.push({ y, el }); for (let d = H * .8; h - H > 8; d += H * .8) { stops.push({ y: y + Math.min(d, h - H), el }); if (d >= h - H) break; } }
+    y += h;
   }
 }
-const lights = $$(".light");
+function activate(i) {
+  const was = stops[cur]?.el, s = stops[i], el = s?.el;
+  cur = i;
+  if (el && el !== was) {
+    el.classList.add("active");
+    if (el.dataset.play) { el.style.setProperty("--p", 0); play = { el, t0: performance.now() + (calm ? -1e5 : 450), ms: +el.dataset.play }; }
+  }
+  if (s?.step !== undefined) [reel, acts].forEach(a => a.forEach((e, k) => e.classList.toggle("on", k === s.step)));
+  const k = slides.indexOf(el);
+  slides.forEach((e, n) => e.classList.toggle("far", k > 0 && n < k - 1));
+}
+/* после перехода прошлая страница готовится сыграть заново */
+function rest() {
+  const el = stops[cur]?.el;
+  slides.forEach(e => { if (e !== el) { e.classList.remove("active"); if (e.dataset.play) e.style.setProperty("--p", 0); } });
+}
+function go(i) {
+  cancelAnimationFrame(ride); cancelAnimationFrame(moving);
+  i = Math.min(i, stops.length - 1);
+  const from = scrollY, to = i < 0 ? deck.offsetTop - H : stops[i].y, t0 = performance.now(), ms = calm ? 1 : 1150;
+  if (i < 0) i = -1;
+  if (i !== cur) activate(i);
+  if (touch) document.documentElement.style.overflow = "hidden";
+  const ease = x => x < .5 ? 8 * x ** 4 : 1 - (-2 * x + 2) ** 4 / 2;
+  const step = t => {
+    const x = clamp((t - t0) / ms); scrollTo(0, from + (to - from) * ease(x));
+    if (x < 1) moving = requestAnimationFrame(step);
+    else { moving = 0; document.documentElement.style.overflow = ""; rest(); }
+  };
+  moving = requestAnimationFrame(step);
+}
+const inDeck = () => cur >= 0 || scrollY >= deck.offsetTop - 2;
+const peeks = () => scrollY > deck.offsetTop - H * .9;
+const next = d => cur < 0 ? go(d > 0 ? 0 : -1) : go(cur + d);
+
+let wheelAt = 0, wheelWas = 0;
+addEventListener("wheel", e => {
+  if (dialog()) return;
+  if (e.ctrlKey || !(inDeck() || e.deltaY > 0 && peeks())) return;
+  e.preventDefault();
+  const d = Math.abs(e.deltaY) * (e.deltaMode ? 30 : 1), now = performance.now();
+  /* хвост инерции трекпада не листает дальше */
+  const fresh = now - wheelAt > 160 || d >= 50 && d >= wheelWas;
+  wheelAt = now; wheelWas = d;
+  if (!moving && fresh && d > 3) next(Math.sign(e.deltaY));
+}, { passive: false });
+
+let touch = false, ty = 0, tx = 0, swiped = false;
+addEventListener("touchstart", e => { touch = true; ty = e.touches[0].clientY; tx = e.touches[0].clientX; swiped = false; }, { passive: true });
+addEventListener("touchmove", e => {
+  if (dialog() || e.touches.length > 1 || !(inDeck() || moving)) return;
+  if (e.cancelable) e.preventDefault();
+  const d = ty - e.touches[0].clientY;
+  if (!swiped && !moving && Math.abs(d) > 36 && Math.abs(d) > Math.abs(tx - e.touches[0].clientX)) { swiped = true; document.activeElement?.blur(); next(Math.sign(d)); }
+}, { passive: false });
+
+addEventListener("keydown", e => {
+  if (typing() || dialog() || e.metaKey || e.ctrlKey || e.altKey) return;
+  const onButton = document.activeElement?.tagName === "BUTTON";
+  const d = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key] || (e.key === " " && !onButton ? (e.shiftKey ? -1 : 1) : 0);
+  if (e.key === "Home" && inDeck()) { activate(-1); rest(); return; }
+  if (e.key === "End") { e.preventDefault(); if (!moving) go(stops.length - 1); return; }
+  if (!d || !(inDeck() || d > 0 && peeks())) return;
+  e.preventDefault(); if (!moving) next(d);
+});
+/* полоса прокрутки, инерция пальца, возврат на страницу */
+let idle = 0;
+function settle() {
+  if (moving || typing() || dialog()) return;
+  const y = scrollY, top = deck.offsetTop;
+  if (y < top - 2) {
+    if (cur >= 0) { activate(-1); rest(); }
+    if (y > top - H + 4) go(up ? -1 : 0);
+    return;
+  }
+  const i = stops.reduce((b, s, k) => Math.abs(s.y - y) < Math.abs(stops[b].y - y) ? k : b, 0);
+  if (i !== cur || Math.abs(stops[i].y - y) > 1.5) go(cur < 0 && y < top + H ? 0 : i);
+}
+addEventListener("scroll", () => {
+  if (moving) return;
+  if (cur < 0 && scrollY >= deck.offsetTop && scrollY < deck.offsetTop + H && !dialog()) return go(0);
+  clearTimeout(idle); idle = setTimeout(settle, 160);
+}, { passive: true });
+
 function frame(t) {
   const vh = innerHeight;
   for (const s of scenes) {
@@ -87,12 +186,17 @@ function frame(t) {
     const n = s.p < 0 || calm ? s.to : Math.abs(s.to - s.p) < .0004 ? s.to : s.p + (s.to - s.p) * .085;
     if (n !== s.p) { s.p = n; onScene(s); }
   }
+  if (play) {
+    const x = clamp((t - play.t0) / play.ms);
+    play.el.style.setProperty("--p", (x * .55 + .45 * (1 - (1 - x) ** 2)).toFixed(4));
+    if (x >= 1) play = null;
+  }
   const y = scrollY; if (Math.abs(y - lastY) > 3) { up = y < lastY; lastY = y; }
-  const pinned = scenes.some(s => { const r = s.el.getBoundingClientRect(); return r.top <= 0 && r.bottom >= vh; });
-  bar.classList.toggle("on", y > vh * 1.4 && !end.on && (pinned || up));
-  bar.classList.toggle("dark", lights.some(l => { const r = l.getBoundingClientRect(); return r.top < 40 && r.bottom > 40; }));
+  const now = stops[cur]?.el, last = now === slides.at(-1);
+  bar.classList.toggle("on", now ? !last : y > vh * 1.4 && (up || scenes.some(s => { const r = s.el.getBoundingClientRect(); return r.top <= 0 && r.bottom >= vh; })));
+  bar.classList.toggle("dark", !!now?.classList.contains("light"));
   if (scenes[0].on) hero?.draw(t, clamp((scenes[0].p - .07) / .55));
-  if (end.on) finale?.draw(t, 0);
+  if (last || cur === stops.length - 2) finale?.draw(t, 0);
   requestAnimationFrame(frame);
 }
 
@@ -167,8 +271,7 @@ class Velvet {
     g.drawArrays(g.TRIANGLES, 0, 3);
   }
 }
-const hero = new Velvet($("#velvet"), 8.5), finale = new Velvet($("#velvet2"), 8.5), end = { on: false };
-new IntersectionObserver(([e]) => end.on = e.isIntersecting).observe($("#end"));
+const hero = new Velvet($("#velvet"), 8.5), finale = new Velvet($("#velvet2"), 8.5);
 
 /* Медленный проезд к открытой сцене */
 let ride = 0;
@@ -183,23 +286,26 @@ function glide(to, ms) {
 
 const dlg = $("#dlg");
 $$(".try").forEach(f => {
-  const inp = $("input", f), inDlg = dlg.contains(f);
-  const go = name => {
+  const inp = $("input", f), first = !!f.closest(".open");
+  const pick = name => {
     if (!wear(name)) return inp.focus();
-    inp.blur(); if (inDlg) dlg.close();
-    else glide(($(".open").offsetHeight - innerHeight) * .66, 5200);
+    inp.blur();
+    if (dlg.contains(f)) dlg.close();
+    else if (first) glide(($(".open").offsetHeight - innerHeight) * .66, 5200);
+    else inp.value = "";
   };
-  f.addEventListener("submit", e => { e.preventDefault(); go(inp.value || (inDlg ? "" : brand)); });
-  $(".chips", f).append(...["Zara", "Stradivarius", "Prada", "Gucci", "Dior"].map(n => {
-    const b = document.createElement("button"); b.type = "button"; b.textContent = n; b.onclick = () => { inp.value = n; go(n); }; return b;
+  f.addEventListener("submit", e => { e.preventDefault(); pick(inp.value || (first ? brand : "")); });
+  $(".chips", f)?.append(...["Zara", "Stradivarius", "Prada", "Gucci", "Dior"].map(n => {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = n; b.onclick = () => { inp.value = n; pick(n); }; return b;
   }));
 });
 $("#change").onclick = () => { $("#b2").value = ""; dlg.showModal(); };
-$("#close").onclick = () => dlg.close();
+$("#who").onclick = () => $("#cred").showModal();
+$$(".close").forEach(b => b.onclick = () => b.closest("dialog").close());
 $("#names").append(...Object.keys(BRANDS).map(n => { const b = document.createElement("button"); b.type = "button"; b.textContent = n; b.onclick = () => wear(n); return b; }));
 
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("on"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -12% 0px" });
-$$(".rise").forEach(e => io.observe(e));
+$$(".facts .rise").forEach(e => io.observe(e));
 
 /* Фотографии: Open Images / Flickr, лицензия CC BY 2.0. Кадрированы, перекрашены, часть собрана в коллаж */
 const CREDITS = [
@@ -248,10 +354,11 @@ $("#credits").append(...CREDITS.map(([a, u, t]) => { const l = document.createEl
 const lic = document.createElement("li"); lic.innerHTML = 'Лицензия <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>. Снимки кадрированы и перекрашены.'; $("#credits").append(lic);
 
 let lastW = 0;
-function layout() { fit(); cover(); if (innerWidth !== lastW) { lastW = innerWidth; hero.size(); finale.size(); } }
+function layout() { if (typing() && innerWidth === lastW) return; fit(); cover(); measure(); if (cur >= 0 && !moving) { cur = Math.min(cur, stops.length - 1); scrollTo(0, stops[cur].y); } if (innerWidth !== lastW) { lastW = innerWidth; hero.size(); finale.size(); } }
 addEventListener("resize", layout);
 let saved; try { saved = sessionStorage.getItem("brand"); } catch {}
 wear(saved || "Zara"); layout();
 document.fonts?.ready.then(() => { fit(); sides(); });
 document.fonts?.load("20px 'Tenor Sans'", "Аa").then(() => { fit(); sides(); });
 requestAnimationFrame(frame);
+addEventListener("load", () => { measure(); settle(); });
