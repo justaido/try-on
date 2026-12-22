@@ -20,8 +20,7 @@ function wear(name) {
   brand = name;
   $$("[data-brand]").forEach(e => { e.closest(".call") ? letters(e, name) : e.textContent = name; e.classList.toggle("long", name.length > 9); });
   $$("[data-price]").forEach(e => e.textContent = BRANDS[name] ? PRICE[BRANDS[name]][e.dataset.price] : "ваша цена");
-  $$("#names button, .chips button").forEach(b => b.setAttribute("aria-pressed", b.textContent === name));
-  const w = $("#worn span"); w.classList.remove("new"); void w.offsetWidth; w.classList.add("new");
+  $$(".chips button").forEach(b => b.setAttribute("aria-pressed", b.textContent === name));
   fit(); sides();
   return true;
 }
@@ -57,10 +56,14 @@ function cover() {
   });
   sides();
 }
+/* на широком экране линия ведёт влево к ценнику у поля, на телефоне вниз */
 function sides() {
+  const edge = parseFloat(getComputedStyle($(".say")).left);
   $$(".call").forEach(c => {
-    const d = $("div", c), right = innerWidth - c._x - 16, w = d.offsetWidth;
-    d.style.left = (w <= right ? 0 : Math.max(16 - c._x, right - w)) + "px";
+    const d = $("div", c), w = d.offsetWidth, right = innerWidth - c._x - 16;
+    if (small.matches) { d.style.left = (w <= right ? 0 : Math.max(16 - c._x, right - w)) + "px"; return; }
+    d.style.left = edge - c._x + "px";
+    c.style.setProperty("--w", Math.max(0, c._x - edge - w - 28) + "px");
   });
 }
 
@@ -334,20 +337,14 @@ $$(".try").forEach(f => {
   }));
 });
 $("#change").onclick = () => { $("#b2").value = ""; dlg.showModal(); };
-$("#who").onclick = () => $("#cred").showModal();
+$("#who").onclick = () => { dlg.close(); $("#cred").showModal(); };
 $$(".close").forEach(b => b.onclick = () => b.closest("dialog").close());
-$("#names").append(...Object.keys(BRANDS).map(n => { const b = document.createElement("button"); b.type = "button"; b.textContent = n; b.onclick = () => wear(n); return b; }));
 
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("on"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -12% 0px" });
 $$(".facts .rise").forEach(e => io.observe(e));
 
 /* Фотографии: Open Images / Flickr, лицензия CC BY 2.0. Кадрированы, перекрашены, часть собрана в коллаж */
 const CREDITS = [
- [
-  "Caitlin Regan",
-  "https://www.flickr.com/photos/caitlinator/3009659704",
-  "Not enough time."
- ],
  [
   "Jose A. Perez",
   "https://www.flickr.com/photos/nojofoto/14141273532",

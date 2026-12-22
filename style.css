@@ -71,8 +71,8 @@ h1{font-size:clamp(46px,12.6vw,250px);line-height:1;letter-spacing:-.03em;margin
 /* ценник: точка, линия, имя по буквам, цена набирает сумму */
 .call i{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:var(--bone);transform:scale(0);transition:transform .7s var(--slow)}
 .call i::before{content:"";position:absolute;inset:-9px;border:1px solid var(--bone);border-radius:50%;opacity:0}
-.call i::after{content:"";position:absolute;left:4.5px;bottom:5px;width:1px;height:var(--h,24svh);background:var(--bone);transform-origin:bottom;transform:scaleY(0);transition:transform .95s cubic-bezier(.7,0,.2,1) .3s}
-.call div{position:absolute;left:0;bottom:calc(var(--h,24svh) - .4em);padding-left:22px;white-space:nowrap;text-shadow:0 0 34px rgba(12,9,8,.8)}
+.call i::after{content:"";position:absolute;right:5px;top:4.5px;height:1px;width:var(--w,0);background:var(--bone);transform-origin:right;transform:scaleX(0);transition:transform .95s cubic-bezier(.7,0,.2,1) .3s}
+.call div{position:absolute;left:0;top:0;translate:0 -50%;white-space:nowrap;text-shadow:0 0 34px rgba(12,9,8,.8)}
 .call small,.call span[data-price]{opacity:0;transform:translateY(14px);filter:blur(6px);transition:opacity .9s,transform 1.1s var(--slow),filter .9s}
 .call b{overflow:hidden;padding:.06em .06em .2em 0;margin-bottom:-.12em}
 .call b u{display:inline-block;text-decoration:none;transform:translateY(120%) rotate(7deg);transform-origin:0 100%;transition:transform 1.15s cubic-bezier(.16,1,.3,1)}
@@ -92,8 +92,9 @@ h1{font-size:clamp(46px,12.6vw,250px);line-height:1;letter-spacing:-.03em;margin
 
 .watch .say,.bag .say{opacity:clamp(0,(var(--p) - .8)*6,1);transform:translateY(calc(clamp(0,1 - (var(--p) - .8)*6,1)*36px))}
 @media (min-width:821px){
- .bag .say{left:54%;grid-template-columns:1fr;gap:18px}.bag .say h2{max-width:none;font-size:clamp(30px,3.1vw,60px)}.bag .call{--h:16svh}
- .bag .layer::after{background:linear-gradient(270deg,rgba(12,9,8,.88) 6%,rgba(12,9,8,.62) 42%,rgba(12,9,8,0) 62%)}
+ .bag .say{right:64%;grid-template-columns:1fr;gap:18px}.bag .say h2{max-width:none;font-size:clamp(28px,min(2.7vw,5.2svh),54px)}
+ .watch .layer::after{background:linear-gradient(0deg,rgba(12,9,8,.9),rgba(12,9,8,0) 46%),linear-gradient(90deg,rgba(12,9,8,.8),rgba(12,9,8,.5) 26%,rgba(12,9,8,0) 50%)}
+ .bag .layer::after{background:linear-gradient(90deg,rgba(12,9,8,.95) 6%,rgba(12,9,8,.8) 32%,rgba(12,9,8,0) 58%)}
 }
 
 .between .big{max-width:14em}
@@ -119,7 +120,7 @@ h1{font-size:clamp(46px,12.6vw,250px);line-height:1;letter-spacing:-.03em;margin
  opacity:clamp(0,(var(--p) - .16)*4,1);filter:blur(calc(clamp(0,1 - (var(--p) - .16)*3.4,1)*16px));transform:scale(calc(.95 + .05*var(--p)));text-shadow:0 0 60px rgba(255,232,200,.5)}
 .space .say{opacity:clamp(0,(var(--p) - .55)*7,1)}
 
-dialog{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:var(--g);background:rgba(18,8,8,.95);color:var(--bone);text-align:center}
+dialog{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:var(--g);background:rgba(16,8,8,.985);color:var(--bone);text-align:center}
 dialog[open]{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;animation:in 1s ease}
 dialog .try{margin:0 auto}.close{position:absolute;top:22px;right:var(--g);padding:8px 0}
 @keyframes in{from{opacity:0}}
@@ -133,32 +134,20 @@ dialog .try{margin:0 auto}.close{position:absolute;top:22px;right:var(--g);paddi
 .slide h2{font-size:clamp(28px,min(4vw,7.4svh),76px)}
 .list ol{margin-top:4.5svh}
 .slide .acts h2{font-size:clamp(24px,2.7vw,52px)}
-.list li{display:grid;grid-template-columns:1.15fr 1fr .8fr;gap:6px 5vw;padding:2.1svh 0;border-top:1px solid var(--line);align-items:baseline}
+.list li{display:grid;grid-template-columns:1.15fr 1fr .8fr;gap:6px 5vw;padding:2.1svh 0;border-top:1px solid var(--line);align-items:center}
 .list h3{font-size:clamp(24px,min(3.2vw,5.4svh),62px);letter-spacing:-.02em}
 .list .for,.own em{color:#6d1a22}
 .own ul{margin-top:4svh}
 .own li{padding:1.7svh 0}
 .own h3{font-size:clamp(24px,min(3.5vw,6svh),68px);letter-spacing:-.02em;text-wrap:balance}
 .own em{font-style:normal}.own li p{color:var(--dim);margin-top:2px}
-.more>div{display:grid;grid-template-columns:repeat(3,1fr);gap:48px 5vw;margin-top:12svh}
-.more h3{margin-bottom:14px}
 .ways dl{display:grid;grid-template-columns:repeat(3,1fr);gap:5svh 4vw;margin-top:7svh}
 .ways dl div{border-top:1px solid var(--line);padding-top:2.4svh}
 .ways dt{font-size:clamp(20px,min(2.2vw,4svh),42px);line-height:1.2;margin-bottom:6px}.ways dd{color:#c5baad}
 .ways .lead{margin-top:7svh;text-wrap:balance}
 
-.names{gap:4.4svh}
-#worn{font:400 clamp(40px,min(8.4vw,15svh),170px)/1 var(--d);letter-spacing:-.025em}
-#worn span{display:inline-block;margin-right:.26em}#worn span.long{font-size:.78em}
-#worn i{font-style:normal;font-size:.3em;letter-spacing:0;white-space:nowrap}
-#worn span.new{animation:worn 1.3s var(--slow)}
-@keyframes worn{from{opacity:0;filter:blur(18px);transform:translateY(.12em)}}
-#names{display:flex;flex-wrap:wrap;gap:0 1.1em;font-size:clamp(21px,min(2.6vw,4.4svh),50px);line-height:1.6}
-#names button{font-family:var(--d);color:var(--dim);transition:color .7s;padding:0}
-#names button:hover,#names button[aria-pressed=true],.chips button[aria-pressed=true]{color:var(--bone);opacity:1}
-#names button[aria-pressed=true]{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.24em}
-.names .try{margin:0;width:min(560px,100%)}.names .try label{margin-bottom:4px}
-.note{color:var(--dim);max-width:44em;font-size:15px}
+.chips button[aria-pressed=true]{color:var(--bone);opacity:1}
+.note{color:var(--dim);max-width:44em;font-size:15px}dialog .note{margin:9svh auto 0;max-width:34em;text-wrap:balance}
 
 .cast{overflow:hidden}
 .five{position:absolute;inset:0 0 0 auto;width:58%;overflow:hidden}
@@ -190,7 +179,8 @@ dialog .try{margin:0 auto}.close{position:absolute;top:22px;right:var(--g);paddi
  .facts{grid-template-columns:1fr;gap:56px;padding-bottom:16svh}.facts dl div{grid-template-columns:5.4em 1fr}
  .frame{clip-path:inset(calc(clamp(0,1 - var(--p)*5,1)*18svh) calc(clamp(0,1 - var(--p)*5,1)*9vw))}
  .say{grid-template-columns:1fr;gap:14px;inset-block-end:6svh}
- .call{--h:32svh}.bag .call{--h:25svh}.shot .layer::after{background:linear-gradient(0deg,rgba(12,9,8,.9),rgba(12,9,8,.3) 60%,rgba(12,9,8,.5))}
+ .call{--h:9svh}.call i::after{right:auto;left:4.5px;top:5px;width:1px;height:var(--h);transform-origin:top;transform:scaleY(0)}.call div{top:calc(var(--h) - 2px);translate:none;padding-left:22px}
+ .shot .layer::after{background:linear-gradient(0deg,rgba(12,9,8,.92) 8%,rgba(12,9,8,.14) 58%,rgba(12,9,8,.34))}
  #bar button::after{content:none!important}#bar span{border-bottom:1px solid currentColor}
  .chips button{font-size:15px}
  .reel{inset:0 0 44% 0}.acts{inset:56% 0 0;padding:26px var(--g)}.acts h2{font-size:21px;color:var(--dim)}
@@ -199,11 +189,9 @@ dialog .try{margin:0 auto}.close{position:absolute;top:22px;right:var(--g);paddi
  .list li{grid-template-columns:1fr;gap:1px;padding:1.5svh 0}.list ol{margin-top:2.4svh}.list h3{font-size:clamp(21px,3.3svh,30px)}
  .list p,.own li p,.ways dd{font-size:clamp(14px,1.9svh,17px);line-height:1.38}
  .own ul{margin-top:3svh}.own li{padding:1.6svh 0}.own h3{font-size:clamp(22px,3.5svh,32px)}.own em{display:block}
- .more>div{grid-template-columns:1fr;gap:3.6svh;margin-top:5svh}.more h3{margin-bottom:5px}
  .ways dl{grid-template-columns:1fr;gap:1.5svh;margin-top:3svh}.ways dl div{padding-top:1.3svh}.ways dt{font-size:clamp(19px,2.8svh,26px);margin-bottom:1px}
  .ways .lead{font-size:clamp(15px,2.1svh,19px);margin-top:3svh;line-height:1.4}
- .names{gap:3.2svh}#worn{font-size:clamp(40px,13.4vw,84px)}#worn i{display:block;font-size:22px;margin-top:8px}
- #names{font-size:clamp(20px,3svh,28px);gap:0 .9em}.note{font-size:14px;line-height:1.45}
+ .note{font-size:14px;line-height:1.45}
  .slide .acts h2{font-size:21px}.five{-webkit-mask:linear-gradient(transparent,#000 22%);mask:linear-gradient(transparent,#000 22%);inset:auto 0 0;width:100%;aspect-ratio:853/1280;max-height:86%}.five img{object-position:50% 100%}
  .cast>.pad{inset:0 0 auto;padding:78px var(--g) 0;gap:10px}.cast h2{font-size:clamp(25px,7vw,40px)}
  .beam i{clip-path:polygon(44% 0,56% 0,calc(64% + 34%*var(--p)) 100%,calc(36% - 34%*var(--p)) 100%)}.pool{width:130vw;height:14svh}
@@ -214,6 +202,6 @@ canvas.flat{background:repeating-linear-gradient(90deg,#1d0609 0,#5a161e 3.2%,#2
 
 /* невысокие телефоны */
 @media (max-width:820px) and (max-height:700px){.slide.pad{padding-block:58px 14px}.list li{padding:1.3svh 0;gap:2px}.list p,.own li p,.ways p{font-size:13px;line-height:1.32}.list ol,.own ul{margin-top:1.6svh}.own li{padding:.7svh 0}.slide h2{font-size:22px}}
-@media (max-width:820px) and (max-height:610px){.slide.pad{padding-block:54px 10px}.list h3,.ways h3,.more h3{font-size:16px}.list li,.ways li{padding-block:.8svh}.list p,.own li p,.ways p,.more p{font-size:12px;line-height:1.28}.cast p{display:none}.ways dt{font-size:16px}.ways dd{font-size:12px;line-height:1.28}.ways dl{gap:1.2svh;margin-top:2svh}.ways dl div{padding-top:1svh}.ways .lead{font-size:13px;margin-top:2svh}}
+@media (max-width:820px) and (max-height:610px){.slide.pad{padding-block:54px 10px}.list h3,.ways h3{font-size:16px}.list li,.ways li{padding-block:.8svh}.list p,.own li p,.ways p{font-size:12px;line-height:1.28}.cast p{display:none}.call{--h:2svh}.ways dt{font-size:16px}.ways dd{font-size:12px;line-height:1.28}.ways dl{gap:1.2svh;margin-top:2svh}.ways dl div{padding-top:1svh}.ways .lead{font-size:13px;margin-top:2svh}}
 .say p{text-wrap:pretty}
 @media (max-width:820px) and (max-height:610px){.say{gap:7px;inset-block-end:3.4svh}.say p{font-size:14px;line-height:1.38}}
