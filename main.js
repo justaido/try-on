@@ -21,8 +21,16 @@ function wear(name) {
   $$("[data-brand]").forEach(e => { e.closest(".call") ? letters(e, name) : e.textContent = name; e.classList.toggle("long", name.length > 9); });
   $$("[data-price]").forEach(e => e.textContent = BRANDS[name] ? PRICE[BRANDS[name]][e.dataset.price] : "ваша цена");
   $$(".chips button").forEach(b => b.setAttribute("aria-pressed", b.textContent === name));
-  fit(); sides();
+  fit(); sides(); shop();
   return true;
+}
+
+/* Вывеска магазина на фото: имя бренда не шире свободной стены */
+function shop() {
+  const t = $$(".plate text"), up = brand.toUpperCase();
+  t.forEach(e => { e.textContent = up; e.style.fontSize = "86px"; });
+  const size = Math.min(86, 86 * 238 / (t[0].getComputedTextLength() || 238));
+  t.forEach(e => { e.style.fontSize = size + "px"; e.setAttribute("y", size * .35); });
 }
 
 /* Имя любой длины занимает ширину кадра */
@@ -56,14 +64,11 @@ function cover() {
   });
   sides();
 }
-/* на широком экране линия ведёт влево к ценнику у поля, на телефоне вниз */
+/* на телефоне ценник под вещью и не выходит за край, на широком экране его держит CSS */
 function sides() {
-  const edge = parseFloat(getComputedStyle($(".say")).left);
   $$(".call").forEach(c => {
     const d = $("div", c), w = d.offsetWidth, right = innerWidth - c._x - 16;
-    if (small.matches) { d.style.left = (w <= right ? 0 : Math.max(16 - c._x, right - w)) + "px"; return; }
-    d.style.left = edge - c._x + "px";
-    c.style.setProperty("--w", Math.max(0, c._x - edge - w - 28) + "px");
+    d.style.left = small.matches ? (w <= right ? 0 : Math.max(16 - c._x, right - w)) + "px" : "";
   });
 }
 
@@ -72,7 +77,7 @@ const scenes = $$("[data-scene]").map(el => ({ el, p: -1, to: 0, on: true }));
 scenes.forEach(s => new IntersectionObserver(([e]) => s.on = e.isIntersecting, { rootMargin: "20% 0px" }).observe(s.el));
 const words = $("[data-words]");
 words.innerHTML = words.textContent.trim().split(/ +/).map(w => `<span>${w}</span>`).join(" ");
-const wordEls = $$("span", words), reel = $$(".reel img"), acts = $$(".acts article"), bar = $("#bar"), title = $(".title");
+const wordEls = $$("span", words), reel = $$(".reel > *"), acts = $$(".acts article"), bar = $("#bar"), title = $(".title");
 let lastY = 0, up = false;
 function onScene(s) {
   s.el.style.setProperty("--p", s.p.toFixed(4));
@@ -351,11 +356,6 @@ const CREDITS = [
   "untitled-248.jpg"
  ],
  [
-  "Steven Depolo",
-  "https://www.flickr.com/photos/stevendepolo/1077877816",
-  "101_3959"
- ],
- [
   "Brian CK",
   "https://www.flickr.com/photos/digitalleica/5516913955",
   "L1050771"
@@ -371,7 +371,8 @@ addEventListener("resize", layout);
 history.scrollRestoration = "manual"; scrollTo(0, 0);
 $$("form").forEach(f => f.reset());
 wear("Zara"); layout();
-document.fonts?.ready.then(() => { fit(); sides(); });
+document.fonts?.ready.then(() => { fit(); sides(); shop(); });
+document.fonts?.load("500 20px 'Bodoni Moda'").then(shop);
 document.fonts?.load("20px 'Tenor Sans'", "Аa").then(() => { fit(); sides(); });
 requestAnimationFrame(frame);
 addEventListener("load", () => { measure(); settle(); });
